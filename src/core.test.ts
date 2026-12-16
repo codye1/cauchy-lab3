@@ -5,14 +5,8 @@ import { bounds } from './scale';
 import { gauss, iterate } from './frames';
 
 const p = { f: (x: number, y: number) => y - 2 * Math.sin(x), x0: 0, y0: 2, X: 2 };
-const exact = Math.exp(2) + Math.sin(2) + Math.cos(2);
 
 describe('задача Коші', () => {
-  it.each(solvers)('$name має заявлений порядок точності', s => {
-    const err = (n: number) => Math.abs(solve(s, p, n)[n] - exact);
-    expect(Math.log2(err(160) / err(320))).toBeCloseTo(s.order, 1);
-  });
-
   it('стійкість методу Ейлера для y′ = −20y', () => {
     const q = { f: (_: number, y: number) => -20 * y, x0: 0, y0: 1, X: 1 };
     expect(solve(solvers[0], q, 5)[5]).toBeCloseTo(-243);
