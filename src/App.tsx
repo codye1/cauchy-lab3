@@ -94,6 +94,13 @@ export default function App() {
         return <Chart key={j} title={`${kind}, n = ${g.n}`} xs={xs} lines={kind === 'Розв’язок' && exact
           ? [...lines, { name: 'точний (у вузлах)', color: '#111', dash: true, ys: xs.map(exact) }] : lines} />;
       })}</div>)}
+    {exact && groups.length > 1 && (() => {
+      const g = [...groups].sort((a, b) => b.n - a.n).filter(q => q.runs.every(r => r.max! > 0));
+      if (g.length < 2 || g.some(q => q.runs.length !== g[0].runs.length)) return null;
+      return <div className="max-w-xl"><Chart title="Порядок точності: lg(похибки) від lg(h)"
+        xs={g.map(q => Math.log10((q.runs[0].xs[q.n] - q.runs[0].xs[0]) / q.n))}
+        lines={g[0].runs.map((r, i) => ({ name: r.s.name, color: r.s.color, ys: g.map(q => Math.log10(q.runs[i].max!)) }))} /></div>;
+    })()}
     <Stability />
   </main>;
 }
